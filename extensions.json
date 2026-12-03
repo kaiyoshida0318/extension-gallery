@@ -1022,6 +1022,27 @@
           "notes": "初回追加"
         }
       ]
+    },
+    {
+      "id": "NE-AutoCode",
+      "name": "確認コード自動入力 (ネクストエンジン用)",
+      "description": "ネクストエンジン(NE ID)のログイン時、メールで届く確認コードを自動で入力します。",
+      "long_description": "ネクストエンジン(NE ID)のログイン時、メールで届く確認コードを自動で入力します。",
+      "tags": [],
+      "icon": "assets/icons/NE-AutoCode-v1.1.0.png",
+      "author": "Kai",
+      "permissions_summary": "nativeMessaging, storage",
+      "file_type": "extension",
+      "current_version": "1.1.0",
+      "versions": [
+        {
+          "version": "1.1.0",
+          "zip": "downloads/NE-AutoCode-v1.1.0.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-03 12:08",
+          "notes": "初回追加"
+        }
+      ]
     }
   ]
 }
