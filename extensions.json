@@ -266,11 +266,18 @@
       "description": "楽天RMSの各種レポート(RPP / 商品別売上など)を日付範囲で一括ダウンロード",
       "long_description": "楽天RMSの各種レポート(RPP / 商品別売上など)を日付範囲で一括ダウンロード",
       "tags": [],
-      "icon": "assets/icons/rpp-downloader.png",
+      "icon": "assets/icons/rpp-downloader-v6.0.12.png",
       "author": "Kai",
       "permissions_summary": "activeTab, scripting, tabs",
-      "current_version": "6.0.11",
+      "current_version": "6.0.12",
       "versions": [
+        {
+          "version": "6.0.12",
+          "zip": "downloads/rpp-downloader-v6.0.12.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-07 10:25",
+          "notes": ""
+        },
         {
           "version": "6.0.11",
           "zip": "downloads/rpp-downloader-v6.0.11.zip",
