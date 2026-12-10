@@ -961,7 +961,7 @@
 <div class="topbar">
   <img src="logo-header.png" alt="Extension Gallery" class="logo-img"
        onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',innerHTML:'🧩 Extension <span>Gallery</span>'}))">
-  <span class="version-badge">v1.9.0</span>
+  <span class="version-badge">v1.9.1</span>
   <div class="topbar-right">
     <div class="admin-actions" id="admin-actions">
       <button class="admin-btn" id="select-mode-btn">☑️ 選択</button>
@@ -2597,10 +2597,17 @@ async function submitNewVersion(id) {
     // 'existing' の場合は何もせず続行(旧動作)
   }
 
-  // 既存バージョンチェック
+  // 既存バージョンチェック - 既にある場合は「上書き」を選べる
   if (ext.versions.find(v => v.version === version)) {
-    alert(`v${version} は既に存在します。バージョン番号を上げて再度アップロードしてください。`);
-    return;
+    const overwrite = confirm(
+      `⚠️ v${version} は既に存在します。\n\n` +
+      `OK を押すと、既存の v${version} を新しいファイル内容で上書きします\n` +
+      `(ファイル・アイコン・更新日が新しいものに差し替えられます)\n\n` +
+      `キャンセルすると何もしません。`
+    );
+    if (!overwrite) return;
+    // 既存のv${version}エントリを削除(直後に新しい内容で追加される)
+    ext.versions = ext.versions.filter(v => v.version !== version);
   }
 
   try {
