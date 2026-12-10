@@ -961,7 +961,7 @@
 <div class="topbar">
   <img src="logo-header.png" alt="Extension Gallery" class="logo-img"
        onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',innerHTML:'🧩 Extension <span>Gallery</span>'}))">
-  <span class="version-badge">v1.8.2</span>
+  <span class="version-badge">v1.9.0</span>
   <div class="topbar-right">
     <div class="admin-actions" id="admin-actions">
       <button class="admin-btn" id="select-mode-btn">☑️ 選択</button>
@@ -2496,54 +2496,115 @@ async function submitEdit(id) {
   }
 }
 
+// ID不一致時の3択モーダル(Promiseで選択結果を返す)
+function showIdMismatchModal(oldId, newId, versionStr, filename) {
+  return new Promise(resolve => {
+    document.getElementById('modal-header-content').innerHTML = `
+      <h2>⚠️ ファイル名と拡張IDが一致しません</h2>
+      <div class="modal-version">新バージョン v${esc(versionStr)} の登録先を選んでください</div>
+    `;
+    document.getElementById('modal-body').innerHTML = `
+      <p class="modal-desc">
+        ファイル名: <code>${esc(filename)}</code>
+      </p>
+      <div class="install-steps">
+        <h3>選択肢</h3>
+        <div class="step">
+          <div class="step-num">A</div>
+          <div class="step-text">
+            <strong>新IDに移行</strong>(推奨)<br>
+            既存エントリのIDを <code>${esc(newId)}</code> に書き換えて、新バージョンを追加。<br>
+            以後、このIDが正式になります。バージョン履歴・アイコンは引き継がれます。
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">B</div>
+          <div class="step-text">
+            <strong>既存IDに追加</strong><br>
+            現状のID <code>${esc(oldId)}</code> はそのままで、新バージョンだけ追加します。
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">C</div>
+          <div class="step-text">
+            <strong>キャンセル</strong> — 何もしません。
+          </div>
+        </div>
+      </div>
+    `;
+    document.getElementById('modal-footer').innerHTML = `
+      <button class="btn" id="mig-cancel">C: キャンセル</button>
+      <button class="btn" id="mig-existing">B: 既存IDに追加</button>
+      <button class="btn btn-primary" id="mig-new" style="flex:1;">A: 新IDに移行(推奨)</button>
+    `;
+    openModal();
+    document.getElementById('mig-cancel').onclick = () => { closeModal(); resolve('cancel'); };
+    document.getElementById('mig-existing').onclick = () => { resolve('existing'); };
+    document.getElementById('mig-new').onclick = () => { resolve('new'); };
+  });
+}
+
 async function submitNewVersion(id) {
   const notes = document.getElementById('f-notes').value.trim();
   const upFile = document.getElementById('f-zip').files[0];
 
   if (!upFile) { alert('ファイルを選択してください'); return; }
 
-  const ext = STATE.data.extensions.find(e => e.id === id);
+  let ext = STATE.data.extensions.find(e => e.id === id);
   if (!ext) return;
 
+  // 先にファイル解析してバージョンを取得(ID不一致ダイアログの表示にも使うため)
+  let parsed, fileExt, version;
+  try {
+    showProgress('ファイルを解析中', upFile.name);
+    parsed = await parseUploadFile(upFile);
+    fileExt = parsed.ext || 'zip';
+    version = parsed.version || '';
+    if (!version) {
+      if (fileExt === 'zip') {
+        hideProgress();
+        alert('ZIP内のmanifest.jsonからバージョン番号を取得できませんでした。\nmanifest.jsonに "version" フィールドがあるか確認してください。');
+        return;
+      }
+      version = '1.0.0';
+    }
+    hideProgress();
+  } catch (e) {
+    hideProgress();
+    alert('ファイル解析エラー: ' + e.message);
+    return;
+  }
+
   // ファイル名(拡張子なし)が、この拡張のIDと一致するか確認
-  // ID側もバージョン表記を除去して比較(古いIDが "xxx-v1.12.0" のようにバージョン含みのケースに対応)
   const normalizeBase = (s) => (s || '')
     .replace(/_\d+$/, '')
     .replace(/[-_ ]v\d+(?:\.\d+)+$/i, '');
   const fileBase = filenameToId(upFile.name);
   const idBase = normalizeBase(id);
   if (fileBase !== id && fileBase !== idBase && !fileBase.startsWith(id + '-') && !fileBase.startsWith(idBase + '-')) {
-    if (!confirm(`⚠️ ファイル名と拡張IDが一致しません。\n\n拡張ID: ${id}\nファイル名: ${upFile.name}\n\n別の拡張のファイルを誤ってアップロードしようとしている可能性があります。\nこのまま続けると、${id} のバージョンとして登録されます。\n\n本当に続行しますか?`)) {
-      return;
+    const choice = await showIdMismatchModal(id, fileBase, version, upFile.name);
+    if (choice === 'cancel') return;
+    if (choice === 'new') {
+      // 新ID版に移行: ID重複チェック
+      const conflict = STATE.data.extensions.find(e => e.id === fileBase && e !== ext);
+      if (conflict) {
+        alert(`ID "${fileBase}" は既に別の拡張として存在します。\nどちらかを削除してから再度お試しください。`);
+        return;
+      }
+      ext.id = fileBase;
+      id = fileBase;  // 以後、新IDとして扱う
     }
+    // 'existing' の場合は何もせず続行(旧動作)
+  }
+
+  // 既存バージョンチェック
+  if (ext.versions.find(v => v.version === version)) {
+    alert(`v${version} は既に存在します。バージョン番号を上げて再度アップロードしてください。`);
+    return;
   }
 
   try {
-    showProgress('ファイルを解析中', upFile.name);
-
-    // ファイル種別に応じて解析
-    const parsed = await parseUploadFile(upFile);
-    const fileExt = parsed.ext || 'zip';
-    let version = parsed.version || '';
-    if (!version) {
-      // ZIPかつmanifest.jsonからversion取れず → エラー
-      if (fileExt === 'zip') {
-        hideProgress();
-        alert('ZIP内のmanifest.jsonからバージョン番号を取得できませんでした。\nmanifest.jsonに "version" フィールドがあるか確認してください。');
-        return;
-      }
-      // その他はデフォルト
-      version = '1.0.0';
-    }
-
-    // 既存バージョンチェック
-    if (ext.versions.find(v => v.version === version)) {
-      hideProgress();
-      alert(`v${version} は既に存在します。バージョン番号を上げて再度アップロードしてください。`);
-      return;
-    }
-
-    updateProgress('新バージョンをアップロード中', `v${version}`);
+    showProgress('新バージョンをアップロード中', `v${version}`);
     const filePath = `downloads/${id}-v${version}.${fileExt}`;
     await uploadFile(filePath, upFile, `Add ${id} v${version}`);
 
