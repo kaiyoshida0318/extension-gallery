@@ -807,12 +807,12 @@
       ]
     },
     {
-      "id": "yahoo-downloader-ゆかい屋",
+      "id": "yahoo-downloader-yukaiya",
       "name": "Yahoo一括ダウンローダー (ゆかい屋)",
       "description": "Yahoo!ショッピング(ストアクリエイターPro / コマースアドマネージャー)の各種レポートを日別で一括ダウンロード",
       "long_description": "Yahoo!ショッピング(ストアクリエイターPro / コマースアドマネージャー)の各種レポートを日別で一括ダウンロード",
       "tags": [],
-      "icon": "assets/icons/yahoo-downloader-ゆかい屋-v2.3.0.png",
+      "icon": "assets/icons/yahoo-downloader-yukaiya-v2.3.0.png",
       "author": "Kai",
       "permissions_summary": "scripting, tabs, storage",
       "file_type": "extension",
@@ -820,9 +820,9 @@
       "versions": [
         {
           "version": "2.3.0",
-          "zip": "downloads/yahoo-downloader-ゆかい屋-v2.3.0.zip",
+          "zip": "downloads/yahoo-downloader-yukaiya-v2.3.0.zip",
           "file_ext": "zip",
-          "updated_at": "2026-12-10 12:26",
+          "updated_at": "2026-12-10 13:49",
           "notes": ""
         },
         {
