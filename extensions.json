@@ -590,11 +590,18 @@
       "description": "(説明なし)",
       "long_description": "(説明なし)",
       "tags": [],
-      "icon": "assets/icons/amazon-downloader.png",
+      "icon": "assets/icons/amazon-downloader-v2.14.0.png",
       "author": "Kai",
       "permissions_summary": "",
-      "current_version": "2.13.3",
+      "current_version": "2.14.0",
       "versions": [
+        {
+          "version": "2.14.0",
+          "zip": "downloads/amazon-downloader-v2.14.0.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-11 18:32",
+          "notes": ""
+        },
         {
           "version": "2.13.3",
           "zip": "downloads/amazon-downloader-v2.13.3.zip",
