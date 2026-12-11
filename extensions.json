@@ -1078,6 +1078,27 @@
           "notes": "初回追加"
         }
       ]
+    },
+    {
+      "id": "nisegyazo",
+      "name": "nisegyazo-v1.1.0_1",
+      "description": "(説明なし)",
+      "long_description": "(説明なし)",
+      "tags": [],
+      "icon": "",
+      "author": "Kai",
+      "permissions_summary": "",
+      "file_type": "app",
+      "current_version": "1",
+      "versions": [
+        {
+          "version": "1",
+          "zip": "downloads/nisegyazo-v1.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-11 17:50",
+          "notes": "初回追加"
+        }
+      ]
     }
   ]
 }
