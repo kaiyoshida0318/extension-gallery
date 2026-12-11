@@ -1022,7 +1022,7 @@
       "description": "(説明なし)",
       "long_description": "(説明なし)",
       "tags": [],
-      "icon": "",
+      "icon": "assets/icons/RightEdgeFolders-v1.0.0.png",
       "author": "Kai",
       "permissions_summary": "",
       "file_type": "app",
@@ -1032,8 +1032,8 @@
           "version": "1.0.0",
           "zip": "downloads/RightEdgeFolders-v1.0.0.zip",
           "file_ext": "zip",
-          "updated_at": "2026-10-20 10:22",
-          "notes": "初回追加"
+          "updated_at": "2026-12-11 18:12",
+          "notes": ""
         }
       ]
     },
