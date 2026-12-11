@@ -590,18 +590,11 @@
       "description": "(説明なし)",
       "long_description": "(説明なし)",
       "tags": [],
-      "icon": "assets/icons/amazon-downloader-v2.14.0.png",
+      "icon": "assets/icons/amazon-downloader.png",
       "author": "Kai",
       "permissions_summary": "",
-      "current_version": "2.14.0",
+      "current_version": "2.13.3",
       "versions": [
-        {
-          "version": "2.14.0",
-          "zip": "downloads/amazon-downloader-v2.14.0.zip",
-          "file_ext": "zip",
-          "updated_at": "2026-12-11 18:32",
-          "notes": ""
-        },
         {
           "version": "2.13.3",
           "zip": "downloads/amazon-downloader-v2.13.3.zip",
@@ -1075,27 +1068,6 @@
           "zip": "downloads/RightEdgeFolders-v1.0.0.zip",
           "file_ext": "zip",
           "updated_at": "2026-12-11 18:12",
-          "notes": ""
-        }
-      ]
-    },
-    {
-      "id": "rename",
-      "name": "Allrename-タイトル一括変換ツール",
-      "description": "(説明なし)",
-      "long_description": "(説明なし)",
-      "tags": [],
-      "icon": "assets/icons/rename-v1.0.0.png",
-      "author": "Kai",
-      "permissions_summary": "",
-      "file_type": "app",
-      "current_version": "1.0.0",
-      "versions": [
-        {
-          "version": "1.0.0",
-          "zip": "downloads/rename-v1.0.0.zip",
-          "file_ext": "zip",
-          "updated_at": "2026-12-11 18:11",
           "notes": ""
         }
       ]
