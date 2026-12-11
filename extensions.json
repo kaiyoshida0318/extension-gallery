@@ -882,12 +882,19 @@
       "description": "Yahoo!ショッピング(ストアクリエイターPro / コマースアドマネージャー)の各種レポートを日別で一括ダウンロード",
       "long_description": "Yahoo!ショッピング(ストアクリエイターPro / コマースアドマネージャー)の各種レポートを日別で一括ダウンロード",
       "tags": [],
-      "icon": "assets/icons/yahoo-downloader-burariya-v2.4.0.png",
+      "icon": "assets/icons/yahoo-downloader-burariya-v2.4.1.png",
       "author": "Kai",
       "permissions_summary": "scripting, tabs, storage",
       "file_type": "extension",
-      "current_version": "2.4.0",
+      "current_version": "2.4.1",
       "versions": [
+        {
+          "version": "2.4.1",
+          "zip": "downloads/yahoo-downloader-burariya-v2.4.1.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-11 18:25",
+          "notes": ""
+        },
         {
           "version": "2.4.0",
           "zip": "downloads/yahoo-downloader-burariya-v2.4.0.zip",
