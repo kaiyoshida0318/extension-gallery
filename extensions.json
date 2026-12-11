@@ -800,7 +800,7 @@
       ]
     },
     {
-      "id": "偽gyazoくん-v1.1.0",
+      "id": "nisegyazo",
       "name": "偽gyazoくん-v1.1.0",
       "description": "Windowsアプリケーション",
       "long_description": "Windowsアプリケーション",
@@ -813,10 +813,10 @@
       "versions": [
         {
           "version": "1.1.0",
-          "zip": "downloads/偽gyazoくん-v1.1.0-v1.1.0.exe",
-          "file_ext": "exe",
-          "updated_at": "2026-09-29",
-          "notes": "初回追加"
+          "zip": "downloads/nisegyazo-v1.1.0.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-11 16:26",
+          "notes": ""
         }
       ]
     },
