@@ -961,7 +961,7 @@
 <div class="topbar">
   <img src="logo-header.png" alt="Extension Gallery" class="logo-img"
        onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo-fallback',innerHTML:'🧩 Extension <span>Gallery</span>'}))">
-  <span class="version-badge">v1.9.1</span>
+  <span class="version-badge">v1.10.0</span>
   <div class="topbar-right">
     <div class="admin-actions" id="admin-actions">
       <button class="admin-btn" id="select-mode-btn">☑️ 選択</button>
@@ -1578,6 +1578,7 @@ function renderList() {
     const extType = getExtType(ext);
     const typeIcon = extType === 'app' ? '💻' : '🧩';
     const typeLabel = extType === 'app' ? 'アプリ' : '拡張機能';
+    const iconSrc = ext.icon ? (LOCAL_ICONS[ext.icon] || `${ext.icon}?v=${cur.version}`) : '';
 
     return `
       <div class="row${selected ? ' selected' : ''}${isPending ? ' pending-row' : ''}" data-id="${esc(ext.id)}" onclick="onRowClick('${esc(ext.id)}')">
@@ -1588,7 +1589,7 @@ function renderList() {
         ` : ''}
         <div class="row-type type-${extType}" title="${typeLabel}" onclick="event.stopPropagation()">${typeIcon}</div>
         <div class="row-icon">
-          ${ext.icon ? `<img src="${esc(ext.icon)}?v=${esc(cur.version)}" alt="" onerror="this.parentElement.textContent='🧩'">` : '🧩'}
+          ${iconSrc ? `<img src="${esc(iconSrc)}" alt="" onerror="this.parentElement.textContent='${typeIcon}'">` : typeIcon}
         </div>
         <div class="row-main">
           <div class="row-name">${esc(ext.name)}</div>
@@ -1722,7 +1723,7 @@ function showAddExtension() {
     subtitle = 'ZIPファイル(Chrome拡張機能)を登録します';
   } else if (STATE.activeType === 'app') {
     title = '新しいアプリを追加';
-    subtitle = 'EXE / MSI / DMG / APK などのアプリファイルを登録します';
+    subtitle = 'EXE / MSI / ZIP / DMG / APK などのアプリファイルを登録します';
   }
   document.getElementById('modal-header-content').innerHTML = `
     <h2>${title}</h2>
@@ -1744,7 +1745,7 @@ function showEditExtension(id) {
 
   document.getElementById('modal-header-content').innerHTML = `
     <h2>編集: ${esc(ext.name)}</h2>
-    <div class="modal-version">メタ情報を変更します(ZIPは変更しません)</div>
+    <div class="modal-version">名称・説明・アイコンを変更します(配布ファイルは変更しません)</div>
   `;
   document.getElementById('modal-body').innerHTML = buildForm(ext, true);
   document.getElementById('modal-footer').innerHTML = `
@@ -1774,8 +1775,8 @@ function showAddVersion(id) {
       </div>
       <div class="file-info" id="f-fileinfo"></div>
       <div class="form-hint">
-        ZIP → 中の manifest.json からバージョン・アイコンを自動取得<br>
-        EXE → 埋め込みアイコンを自動抽出、バージョンはファイル名から検出<br>
+        ZIP(拡張機能) → 中の manifest.json からバージョン・アイコンを自動取得<br>
+        EXE / MSI / EXE入りZIP → アプリのアイコンを自動抽出、バージョンはファイル名から検出<br>
         その他 → ファイル名からバージョンを検出
       </div>
     </div>
@@ -1799,8 +1800,8 @@ function buildForm(ext, isEdit) {
     let dropText = 'ZIP / EXE / MSI / DMG / APK 等をドラッグ&ドロップ、または<strong>クリックして選択</strong>';
     let hintText = `
       <strong>ZIP:</strong> manifest.json からバージョン・説明・アイコンを自動抽出<br>
-      <strong>EXE:</strong> 埋め込みアイコンを自動抽出、バージョンはファイル名から検出<br>
-      <strong>その他:</strong> ファイル名からバージョンを検出、アイコンは絵文字<br>
+      <strong>EXE / MSI / EXE入りZIP:</strong> アプリのアイコンを自動抽出、バージョンはファイル名から検出<br>
+      <strong>その他:</strong> ファイル名からバージョンを検出、アイコンは絵文字(「編集」から画像を設定可)<br>
       ファイル種別で「拡張機能」タブか「アプリ」タブに自動振り分けされます。
     `;
 
@@ -1812,11 +1813,11 @@ function buildForm(ext, isEdit) {
         追加後、名称や説明は各カードの「編集」から変更できます。
       `;
     } else if (STATE.activeType === 'app') {
-      acceptAttr = '.exe,.msi,.dmg,.pkg,.apk,.app,.deb,.rpm,.appimage';
-      dropText = 'EXE / MSI / DMG / APK 等をドラッグ&ドロップ、または<strong>クリックして選択</strong>';
+      acceptAttr = '.exe,.msi,.zip,.dmg,.pkg,.apk,.app,.deb,.rpm,.appimage';
+      dropText = 'EXE / MSI / ZIP / DMG / APK 等をドラッグ&ドロップ、または<strong>クリックして選択</strong>';
       hintText = `
-        <strong>EXE:</strong> 埋め込みアイコンを自動抽出、バージョンはファイル名から検出<br>
-        <strong>MSI/DMG/APK/その他:</strong> ファイル名からバージョンを検出<br>
+        <strong>EXE / MSI / EXE入りZIP:</strong> アプリのアイコンを自動抽出、バージョンはファイル名から検出<br>
+        <strong>DMG/APK/その他:</strong> ファイル名からバージョンを検出(アイコンは「編集」から設定可)<br>
         追加後、名称や説明は各カードの「編集」から変更できます。
       `;
     }
@@ -1846,6 +1847,20 @@ function buildForm(ext, isEdit) {
     <div class="form-row">
       <label class="form-label required">名称</label>
       <input type="text" class="form-input" id="f-name" value="${esc(ext.name || '')}" placeholder="例: My Extension">
+    </div>
+    <div class="form-row">
+      <label class="form-label">アイコン</label>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="row-icon" style="flex-shrink:0;">
+          ${ext.icon ? `<img src="${esc(LOCAL_ICONS[ext.icon] || ext.icon)}" alt="" onerror="this.parentElement.textContent='${getExtType(ext) === 'app' ? '💻' : '🧩'}'">` : (getExtType(ext) === 'app' ? '💻' : '🧩')}
+        </div>
+        <div class="dropzone" id="f-icondrop" style="flex:1; padding:14px;">
+          <div class="dropzone-text" data-default="画像 / ICO / EXE をドロップ、または<strong>クリックして選択</strong>">画像 / ICO / EXE をドロップ、または<strong>クリックして選択</strong></div>
+          <input type="file" id="f-icon" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.ico,.exe,.msi" style="display:none">
+        </div>
+      </div>
+      <div class="file-info" id="f-iconinfo"></div>
+      <div class="form-hint">変更しない場合は空のままでOK。EXE / MSI を置くと、その中のアイコンを取り出して使います。</div>
     </div>
     <div class="form-row">
       <label class="form-label required">短い説明(1〜2行)</label>
@@ -1965,7 +1980,7 @@ function resetDropzoneText(dz) {
   const iconEl = dz.querySelector('.dropzone-icon');
   const textEl = dz.querySelector('.dropzone-text');
   if (iconEl) iconEl.textContent = '📦';
-  if (textEl) textEl.innerHTML = `ZIPをドラッグ&ドロップ、または<strong>クリックして選択</strong>`;
+  if (textEl) textEl.innerHTML = textEl.dataset.default || `ZIPをドラッグ&ドロップ、または<strong>クリックして選択</strong>`;
 }
 
 // ===========================================
@@ -2051,6 +2066,7 @@ async function submitAdd() {
               updateProgress(`${prefix}アイコン更新中`, iconPath);
               const iconBase64 = await blobToBase64(parsed.iconBlob);
               await GH.putFileSafe(iconPath, iconBase64, `Update icon for ${baseId} v${version}`);
+              rememberLocalIcon(iconPath, parsed.iconBlob);
               targetExt.icon = iconPath;
             }
             if (parsed.name) targetExt.name = parsed.name;
@@ -2070,6 +2086,7 @@ async function submitAdd() {
             updateProgress(`${prefix}アイコンアップロード中`, iconPath);
             const iconBase64 = await blobToBase64(parsed.iconBlob);
             await GH.putFileSafe(iconPath, iconBase64, `Add icon for ${baseId} v${version}`);
+            rememberLocalIcon(iconPath, parsed.iconBlob);
           }
 
           const newExt = {
@@ -2222,7 +2239,7 @@ function nameToId(name) {
   return id;
 }
 
-// アップロードされたファイル(ZIP/EXE/その他)からメタ情報とアイコンを抽出
+// アップロードされたファイル(ZIP/EXE/MSI/その他)からメタ情報とアイコンを抽出
 async function parseUploadFile(file) {
   const ext = getFileExt(file.name);
   const result = {
@@ -2232,38 +2249,70 @@ async function parseUploadFile(file) {
     ext: ext
   };
 
+  let parsed;
   if (ext === 'zip') {
-    return await parseExtensionZip(file, result);
+    parsed = await parseExtensionZip(file, result);
   } else if (ext === 'exe') {
-    return await parseExeFile(file, result);
+    parsed = await parseExeFile(file, result);
+  } else if (ext === 'msi') {
+    parsed = await parseMsiFile(file, result);
   } else {
-    // その他(msi/dmg/apkなど): ファイル名からバージョンだけ検出
+    // その他(dmg/apkなど): ファイル名からバージョンだけ検出
     result.version = extractVersionFromFilename(file.name) || '1.0.0';
     result.description = `${ext.toUpperCase()}形式のアプリケーション`;
-    return result;
+    parsed = result;
   }
+
+  // ICO形式で取れたアイコンは、表示が安定するPNGに変換しておく
+  if (parsed.iconBlob && parsed.iconExt) {
+    const norm = await normalizeIcon({ blob: parsed.iconBlob, ext: parsed.iconExt });
+    parsed.iconBlob = norm.blob;
+    parsed.iconExt = norm.ext;
+  }
+  return parsed;
 }
 
+// ZIP内のパスの深さ("a/b/c.exe" → 2)
+function zipDepth(p) { return p.split('/').length - 1; }
+
 // ZIPからmanifest.jsonとアイコンを抽出
+// manifest.json が無い(またはEXE同梱のアプリ配布ZIP)場合は、中のEXE/ICOからアイコンを取る
 async function parseExtensionZip(zipFile, result) {
   result = result || { id: '', name: '', version: '', description: '', iconBlob: null, iconExt: '', permissions_summary: '', file_type: 'extension', ext: 'zip' };
   result.file_type = 'extension';
   try {
     const zip = await JSZip.loadAsync(zipFile);
+    const allPaths = Object.keys(zip.files).filter(p => !zip.files[p].dir && !p.startsWith('__MACOSX/'));
 
-    let manifestEntry = zip.file('manifest.json');
-    let manifestPrefix = '';
-    if (!manifestEntry) {
-      const manifests = Object.keys(zip.files).filter(p => p.endsWith('/manifest.json') || p === 'manifest.json');
-      if (manifests.length > 0) {
-        manifestEntry = zip.file(manifests[0]);
-        manifestPrefix = manifests[0].replace(/manifest\.json$/, '');
+    // 一番浅い manifest.json を採用
+    const manifests = allPaths
+      .filter(p => p === 'manifest.json' || p.endsWith('/manifest.json'))
+      .sort((a, b) => zipDepth(a) - zipDepth(b));
+    let manifestEntry = manifests.length > 0 ? zip.file(manifests[0]) : null;
+    const manifestPrefix = manifests.length > 0 ? manifests[0].replace(/manifest\.json$/, '') : '';
+
+    let manifest = null;
+    if (manifestEntry) {
+      try {
+        manifest = JSON.parse(await manifestEntry.async('string'));
+      } catch (e) {
+        console.warn('manifest.json 解析エラー:', e.message);
       }
     }
 
-    if (manifestEntry) {
-      const manifestText = await manifestEntry.async('string');
-      const manifest = JSON.parse(manifestText);
+    // アプリ配布ZIPの判定:
+    //   EXEが入っていて、かつ「manifestが拡張機能のものでない」または「EXEの方がmanifestより浅い場所にある」
+    const exePaths = allPaths.filter(p => /\.exe$/i.test(p));
+    if (manifestEntry && exePaths.length > 0) {
+      const minExeDepth = Math.min(...exePaths.map(zipDepth));
+      const isChromeManifest = !!(manifest && manifest.manifest_version);
+      if (!isChromeManifest || minExeDepth < zipDepth(manifests[0])) {
+        manifestEntry = null;
+        manifest = null;
+      }
+    }
+
+    if (manifestEntry && manifest) {
       result.version = manifest.version || '';
       result.description = manifest.description || '';
       result.name = manifest.name || '';
@@ -2288,15 +2337,86 @@ async function parseExtensionZip(zipFile, result) {
           }
         }
       }
-    } else {
-      // manifest.jsonが無いZIPはアプリ扱い
+    } else if (!manifestEntry) {
+      // manifest.jsonが無いZIPはアプリ扱い → 中のEXE/ICOからアイコンを取る
       result.file_type = 'app';
       result.version = extractVersionFromFilename(zipFile.name) || '1.0.0';
+      if (exePaths.length > 0) result.description = 'Windowsアプリケーション';
+      const icon = await extractIconFromAppZip(zip, allPaths, zipFile.name);
+      if (icon) {
+        result.iconBlob = icon.blob;
+        result.iconExt = icon.ext;
+      }
     }
   } catch (e) {
     console.warn('ZIP解析エラー(続行):', e.message);
   }
   return result;
+}
+
+// アプリ配布ZIPの中から「本体らしいEXE」を探してアイコンを取り出す
+// 取れなければ同梱の .ico / icon.png を使う
+async function extractIconFromAppZip(zip, allPaths, zipName) {
+  const baseOf = p => p.split('/').pop();
+  const norm = s => s.toLowerCase().replace(/\.[^.]+$/, '').replace(/[-_ ]v?\d+(\.\d+)*$/, '').replace(/[\s._\-()]/g, '');
+  const target = norm(filenameToId(zipName));
+  const sizeOf = p => (zip.files[p]._data && zip.files[p]._data.uncompressedSize) || 0;
+  // 本体ではなさそうな補助EXE
+  const helper = /^(unins|uninstall|update|updater|squirrel|elevate|crashpad|crash|notification_helper|createdump|vc_?redist|vcredist|dotnet|python|pythonw|ffmpeg|ffprobe|chromedriver|7z|7za|rcedit|setup-helper)/i;
+
+  const nameScore = (p) => {
+    const n = norm(baseOf(p));
+    if (target && n === target) return 0;
+    if (target && n && (n.includes(target) || target.includes(n))) return 1;
+    return 2;
+  };
+
+  const exes = allPaths
+    .filter(p => /\.exe$/i.test(p) && sizeOf(p) <= 400 * 1024 * 1024)
+    .sort((a, b) =>
+      (helper.test(baseOf(a)) - helper.test(baseOf(b))) ||
+      (nameScore(a) - nameScore(b)) ||
+      (zipDepth(a) - zipDepth(b)) ||
+      (sizeOf(b) - sizeOf(a))
+    );
+
+  for (const p of exes.slice(0, 5)) {
+    try {
+      const buf = await zip.files[p].async('arraybuffer');
+      const icon = extractIconFromPE(buf);
+      if (icon) return icon;
+    } catch (e) {
+      console.warn('ZIP内EXEの解析失敗(続行):', p, e.message);
+    }
+  }
+
+  // 同梱の .ico
+  const icoHint = /(icon|app|logo|favicon)/i;
+  const icos = allPaths
+    .filter(p => /\.ico$/i.test(p))
+    .sort((a, b) =>
+      (nameScore(a) - nameScore(b)) ||
+      (icoHint.test(baseOf(b)) - icoHint.test(baseOf(a))) ||
+      (zipDepth(a) - zipDepth(b)) ||
+      (sizeOf(b) - sizeOf(a))
+    );
+  for (const p of icos.slice(0, 5)) {
+    try {
+      const icon = pickBestFromIco(await zip.files[p].async('arraybuffer'));
+      if (icon) return icon;
+    } catch (e) { /* 続行 */ }
+  }
+
+  // icon.png / logo.png など
+  const pngs = allPaths
+    .filter(p => /^(icon|logo|app[-_]?icon)[^/]*\.png$/i.test(baseOf(p)))
+    .sort((a, b) => (zipDepth(a) - zipDepth(b)) || (sizeOf(b) - sizeOf(a)));
+  if (pngs.length > 0) {
+    try {
+      return { blob: await zip.files[pngs[0]].async('blob'), ext: 'png' };
+    } catch (e) { /* 続行 */ }
+  }
+  return null;
 }
 
 // EXEファイルからアイコンリソースを抽出(Windows PE形式)
@@ -2319,7 +2439,96 @@ async function parseExeFile(exeFile, result) {
   return result;
 }
 
-// PE形式のバイナリからアイコンリソースを取り出す
+// MSIインストーラからアイコンを抽出
+async function parseMsiFile(msiFile, result) {
+  result.file_type = 'app';
+  result.version = extractVersionFromFilename(msiFile.name) || '1.0.0';
+  result.description = 'Windowsアプリケーション(MSIインストーラ)';
+  try {
+    const buffer = await msiFile.arrayBuffer();
+    const icon = extractIconFromMsi(buffer);
+    if (icon) {
+      result.iconBlob = icon.blob;
+      result.iconExt = icon.ext;
+    }
+  } catch (e) {
+    console.warn('MSI解析エラー(続行):', e.message);
+  }
+  return result;
+}
+
+// アイコン1枚分の生データ(PNG または BMP DIB)を、表示できる画像Blobにする
+function buildIconResult(bytes, width, height, bitsPerPixel) {
+  if (!bytes || bytes.length < 8) return null;
+  // PNG形式ならそのまま
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47) {
+    return { blob: new Blob([bytes], { type: 'image/png' }), ext: 'png' };
+  }
+  // BMP DIB形式 → ICOラッパーで包む(サイズ・色数はDIBヘッダの値を優先)
+  if (bytes.length >= 40) {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (dv.getUint32(0, true) === 40) {
+      const bw = dv.getInt32(4, true);
+      const bh = Math.abs(dv.getInt32(8, true)) / 2;
+      const bbpp = dv.getUint16(14, true);
+      if (bw > 0 && bw <= 256) width = bw;
+      if (bh > 0 && bh <= 256) height = bh;
+      if (bbpp) bitsPerPixel = bbpp;
+    }
+  }
+  const icoHeader = new ArrayBuffer(22);
+  const icoView = new DataView(icoHeader);
+  icoView.setUint16(0, 0, true);
+  icoView.setUint16(2, 1, true);
+  icoView.setUint16(4, 1, true);
+  icoView.setUint8(6, width >= 256 ? 0 : width);
+  icoView.setUint8(7, height >= 256 ? 0 : height);
+  icoView.setUint8(8, 0);
+  icoView.setUint8(9, 0);
+  icoView.setUint16(10, 1, true);
+  icoView.setUint16(12, bitsPerPixel || 32, true);
+  icoView.setUint32(14, bytes.length, true);
+  icoView.setUint32(18, 22, true);
+
+  const combined = new Uint8Array(22 + bytes.length);
+  combined.set(new Uint8Array(icoHeader), 0);
+  combined.set(bytes, 22);
+  return { blob: new Blob([combined], { type: 'image/x-icon' }), ext: 'ico' };
+}
+
+// .ico ファイルの中から一番大きく高画質な1枚を選ぶ
+function pickBestFromIco(buffer) {
+  try {
+    if (buffer.byteLength < 22) return null;
+    const view = new DataView(buffer);
+    if (view.getUint16(0, true) !== 0 || view.getUint16(2, true) !== 1) return null;
+    const count = view.getUint16(4, true);
+    if (count === 0 || 6 + count * 16 > buffer.byteLength) return null;
+
+    const entries = [];
+    for (let i = 0; i < count; i++) {
+      const off = 6 + i * 16;
+      const w = view.getUint8(off) || 256;
+      const h = view.getUint8(off + 1) || 256;
+      const bpp = view.getUint16(off + 6, true);
+      const size = view.getUint32(off + 8, true);
+      const dataOff = view.getUint32(off + 12, true);
+      if (size < 8 || dataOff + size > buffer.byteLength) continue;
+      entries.push({ w, h, bpp, size, dataOff, score: w * h * (bpp || 32) });
+    }
+    entries.sort((a, b) => b.score - a.score);
+    for (const e of entries) {
+      const icon = buildIconResult(new Uint8Array(buffer, e.dataOff, e.size), e.w, e.h, e.bpp);
+      if (icon) return icon;
+    }
+    return null;
+  } catch (e) {
+    console.warn('ICO解析エラー:', e.message);
+    return null;
+  }
+}
+
+// PE形式のバイナリ(EXE)からアイコンリソースを取り出す
 function extractIconFromPE(buffer) {
   const view = new DataView(buffer);
   try {
@@ -2375,88 +2584,285 @@ function extractIconFromPE(buffer) {
     };
 
     const level1 = parseResourceDir(resourceOffset);
-    const iconGroupEntry = level1.find(e => e.id === 14 && e.isDir);
-    if (!iconGroupEntry) return null;
+    const iconGroupEntry = level1.find(e => e.id === 14 && e.isDir);   // RT_GROUP_ICON
+    const iconTypeEntry = level1.find(e => e.id === 3 && e.isDir);     // RT_ICON
+    if (!iconGroupEntry || !iconTypeEntry) return null;
 
-    const level2 = parseResourceDir(resourceOffset + iconGroupEntry.dataOff);
-    if (level2.length === 0 || !level2[0].isDir) return null;
-
-    const level3 = parseResourceDir(resourceOffset + level2[0].dataOff);
-    if (level3.length === 0 || level3[0].isDir) return null;
-
-    const dataEntryOff = resourceOffset + level3[0].dataOff;
-    const iconGroupRVA = view.getUint32(dataEntryOff, true);
-    const iconGroupOff = rvaToOffset(iconGroupRVA);
-    if (iconGroupOff < 0) return null;
-
-    const count = view.getUint16(iconGroupOff + 4, true);
-    if (count === 0) return null;
-
-    const icons = [];
-    for (let i = 0; i < count; i++) {
-      const entryOff = iconGroupOff + 6 + i * 14;
-      const w = view.getUint8(entryOff);
-      const h = view.getUint8(entryOff + 1);
-      icons.push({
-        width: w === 0 ? 256 : w,
-        height: h === 0 ? 256 : h,
-        bitsPerPixel: view.getUint16(entryOff + 6, true),
-        dataSize: view.getUint32(entryOff + 8, true),
-        iconId: view.getUint16(entryOff + 12, true),
-      });
-    }
-    let bestIdx = 0, bestScore = 0;
-    icons.forEach((ic, i) => {
-      const score = ic.width * ic.height * (ic.bitsPerPixel || 32);
-      if (score > bestScore) { bestScore = score; bestIdx = i; }
-    });
-    const bestIcon = icons[bestIdx];
-
-    const iconTypeEntry = level1.find(e => e.id === 3 && e.isDir);
-    if (!iconTypeEntry) return null;
+    const groups = parseResourceDir(resourceOffset + iconGroupEntry.dataOff);
     const iconLevel2 = parseResourceDir(resourceOffset + iconTypeEntry.dataOff);
-    const iconIdEntry = iconLevel2.find(e => e.id === bestIcon.iconId && e.isDir);
-    if (!iconIdEntry) return null;
-    const iconLevel3 = parseResourceDir(resourceOffset + iconIdEntry.dataOff);
-    if (iconLevel3.length === 0 || iconLevel3[0].isDir) return null;
 
-    const iconDataEntryOff = resourceOffset + iconLevel3[0].dataOff;
-    const iconDataRVA = view.getUint32(iconDataEntryOff, true);
-    const iconDataSize = view.getUint32(iconDataEntryOff + 4, true);
-    const iconDataOff = rvaToOffset(iconDataRVA);
-    if (iconDataOff < 0) return null;
+    // 先頭のアイコングループ = エクスプローラーに出るアプリのアイコン。
+    // 取り出せなければ次のグループも試す。
+    for (const group of groups) {
+      if (!group.isDir) continue;
+      const level3 = parseResourceDir(resourceOffset + group.dataOff);
+      if (level3.length === 0 || level3[0].isDir) continue;
 
-    // PNG形式か確認
-    const sig = view.getUint32(iconDataOff, false);
-    if (sig === 0x89504E47) {
-      const blob = new Blob([new Uint8Array(buffer, iconDataOff, iconDataSize)], { type: 'image/png' });
-      return { blob, ext: 'png' };
+      const dataEntryOff = resourceOffset + level3[0].dataOff;
+      const iconGroupOff = rvaToOffset(view.getUint32(dataEntryOff, true));
+      if (iconGroupOff < 0) continue;
+
+      const count = view.getUint16(iconGroupOff + 4, true);
+      const icons = [];
+      for (let i = 0; i < count; i++) {
+        const entryOff = iconGroupOff + 6 + i * 14;
+        const w = view.getUint8(entryOff);
+        const h = view.getUint8(entryOff + 1);
+        const ic = {
+          width: w === 0 ? 256 : w,
+          height: h === 0 ? 256 : h,
+          bitsPerPixel: view.getUint16(entryOff + 6, true),
+          iconId: view.getUint16(entryOff + 12, true),
+        };
+        ic.score = ic.width * ic.height * (ic.bitsPerPixel || 32);
+        icons.push(ic);
+      }
+      // 大きく高画質なものから順に試す
+      icons.sort((a, b) => b.score - a.score);
+
+      for (const ic of icons) {
+        const iconIdEntry = iconLevel2.find(e => e.id === ic.iconId && e.isDir);
+        if (!iconIdEntry) continue;
+        const iconLevel3 = parseResourceDir(resourceOffset + iconIdEntry.dataOff);
+        if (iconLevel3.length === 0 || iconLevel3[0].isDir) continue;
+
+        const iconDataEntryOff = resourceOffset + iconLevel3[0].dataOff;
+        const iconDataSize = view.getUint32(iconDataEntryOff + 4, true);
+        const iconDataOff = rvaToOffset(view.getUint32(iconDataEntryOff, true));
+        if (iconDataOff < 0 || iconDataOff + iconDataSize > buffer.byteLength) continue;
+
+        const icon = buildIconResult(new Uint8Array(buffer, iconDataOff, iconDataSize), ic.width, ic.height, ic.bitsPerPixel);
+        if (icon) return icon;
+      }
     }
-
-    // BMP DIB形式 → ICOラッパーで包む
-    const icoHeader = new ArrayBuffer(22);
-    const icoView = new DataView(icoHeader);
-    icoView.setUint16(0, 0, true);
-    icoView.setUint16(2, 1, true);
-    icoView.setUint16(4, 1, true);
-    icoView.setUint8(6, bestIcon.width === 256 ? 0 : bestIcon.width);
-    icoView.setUint8(7, bestIcon.height === 256 ? 0 : bestIcon.height);
-    icoView.setUint8(8, 0);
-    icoView.setUint8(9, 0);
-    icoView.setUint16(10, 1, true);
-    icoView.setUint16(12, bestIcon.bitsPerPixel, true);
-    icoView.setUint32(14, iconDataSize, true);
-    icoView.setUint32(18, 22, true);
-
-    const iconBytes = new Uint8Array(buffer, iconDataOff, iconDataSize);
-    const combined = new Uint8Array(22 + iconDataSize);
-    combined.set(new Uint8Array(icoHeader), 0);
-    combined.set(iconBytes, 22);
-    return { blob: new Blob([combined], { type: 'image/x-icon' }), ext: 'ico' };
+    return null;
   } catch (e) {
     console.warn('PE解析エラー:', e.message);
     return null;
   }
+}
+
+// MSI(OLE複合ファイル)の中のストリームを列挙する
+// 戻り値: [{ name, size, read(maxBytes) }]
+function readCfbStreams(buffer) {
+  const view = new DataView(buffer);
+  const total = buffer.byteLength;
+  if (total < 512 || view.getUint32(0, false) !== 0xD0CF11E0 || view.getUint32(4, false) !== 0xA1B11AE1) return null;
+
+  const sectorShift = view.getUint16(30, true);
+  const miniShift = view.getUint16(32, true);
+  const sectorSize = 1 << sectorShift;
+  const miniSize = 1 << miniShift;
+  const firstDirSector = view.getUint32(48, true);
+  const miniCutoff = view.getUint32(56, true);
+  const firstMiniFat = view.getUint32(60, true);
+  const firstDifat = view.getUint32(68, true);
+  const numDifat = view.getUint32(72, true);
+  const END = 0xFFFFFFFA; // これ以上は終端・空きなどの特殊値
+  const secOff = (n) => (n + 1) * sectorSize;
+  const perSector = sectorSize / 4;
+
+  // FATセクタの一覧(ヘッダ内109個 + DIFATチェーン)
+  const fatSectors = [];
+  for (let i = 0; i < 109; i++) {
+    const s = view.getUint32(76 + i * 4, true);
+    if (s < END) fatSectors.push(s);
+  }
+  let difat = firstDifat;
+  for (let guard = 0; difat < END && guard < numDifat + 8; guard++) {
+    const off = secOff(difat);
+    if (off + sectorSize > total) break;
+    for (let i = 0; i < perSector - 1; i++) {
+      const s = view.getUint32(off + i * 4, true);
+      if (s < END) fatSectors.push(s);
+    }
+    difat = view.getUint32(off + (perSector - 1) * 4, true);
+  }
+
+  const fatNext = (n) => {
+    const fs = fatSectors[Math.floor(n / perSector)];
+    if (fs === undefined) return 0xFFFFFFFE;
+    const off = secOff(fs) + (n % perSector) * 4;
+    return off + 4 <= total ? view.getUint32(off, true) : 0xFFFFFFFE;
+  };
+  const maxSectors = Math.ceil(total / sectorSize) + 1;
+  const chain = (start, limit) => {
+    const out = [];
+    let n = start;
+    while (n < END && out.length < Math.min(maxSectors, limit || maxSectors)) {
+      out.push(n);
+      n = fatNext(n);
+    }
+    return out;
+  };
+  // 通常セクタのチェーンから先頭 length バイトを読む
+  const readRegular = (start, length) => {
+    const out = new Uint8Array(length);
+    const secs = chain(start, Math.ceil(length / sectorSize));
+    let pos = 0;
+    for (const s of secs) {
+      if (pos >= length) break;
+      const off = secOff(s);
+      const n = Math.min(sectorSize, length - pos, Math.max(0, total - off));
+      if (n <= 0) break;
+      out.set(new Uint8Array(buffer, off, n), pos);
+      pos += n;
+    }
+    return out;
+  };
+
+  // ディレクトリ
+  const dirSecs = chain(firstDirSector);
+  const entries = [];
+  let root = null;
+  for (const s of dirSecs) {
+    const base = secOff(s);
+    for (let o = 0; o + 128 <= sectorSize && base + o + 128 <= total; o += 128) {
+      const off = base + o;
+      const type = view.getUint8(off + 66);
+      if (type !== 2 && type !== 5) continue;
+      const nameLen = Math.min(view.getUint16(off + 64, true), 64);
+      let name = '';
+      for (let i = 0; i + 2 < nameLen; i += 2) name += String.fromCharCode(view.getUint16(off + i, true));
+      const e = { name, type, start: view.getUint32(off + 116, true), size: view.getUint32(off + 120, true) };
+      if (type === 5) root = e; else entries.push(e);
+    }
+  }
+
+  // ミニストリーム(小さいストリームの置き場)とミニFAT
+  let miniFat = null;
+  let miniSecs = null;
+  const ensureMini = () => {
+    if (miniFat) return;
+    miniFat = [];
+    for (const s of chain(firstMiniFat)) {
+      const off = secOff(s);
+      for (let i = 0; i < perSector && off + i * 4 + 4 <= total; i++) miniFat.push(view.getUint32(off + i * 4, true));
+    }
+    miniSecs = root ? chain(root.start) : [];
+  };
+  const readMini = (start, length) => {
+    ensureMini();
+    const out = new Uint8Array(length);
+    const perBig = sectorSize / miniSize;
+    let n = start, pos = 0, guard = 0;
+    while (n < END && pos < length && guard++ < miniFat.length + 1) {
+      const big = miniSecs[Math.floor(n / perBig)];
+      if (big === undefined) break;
+      const off = secOff(big) + (n % perBig) * miniSize;
+      const len = Math.min(miniSize, length - pos, Math.max(0, total - off));
+      if (len <= 0) break;
+      out.set(new Uint8Array(buffer, off, len), pos);
+      pos += len;
+      n = miniFat[n] === undefined ? 0xFFFFFFFE : miniFat[n];
+    }
+    return out;
+  };
+
+  return entries.map(e => ({
+    name: e.name,
+    size: e.size,
+    read: (maxBytes) => {
+      const len = Math.min(e.size, maxBytes || e.size);
+      return e.size < miniCutoff ? readMini(e.start, len) : readRegular(e.start, len);
+    }
+  }));
+}
+
+// MSIのストリーム名は独自の詰め込み方式なので元の文字列に戻す
+function decodeMsiStreamName(name) {
+  const B64 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._';
+  let out = '';
+  for (let i = 0; i < name.length; i++) {
+    const c = name.charCodeAt(i);
+    if (c >= 0x3800 && c < 0x4800) {
+      const v = c - 0x3800;
+      out += B64[v & 0x3f] + B64[(v >> 6) & 0x3f];
+    } else if (c >= 0x4800 && c < 0x4840) {
+      out += B64[c - 0x4800];
+    } else if (c === 0x4840) {
+      out += '!'; // テーブルを表す印
+    } else {
+      out += name[i];
+    }
+  }
+  return out;
+}
+
+// MSIから製品アイコンを取り出す(Iconテーブルの中身は .ico か .exe)
+function extractIconFromMsi(buffer) {
+  try {
+    const streams = readCfbStreams(buffer);
+    if (!streams) return null;
+
+    const cands = [];
+    for (const s of streams) {
+      if (s.size < 40 || s.size > 64 * 1024 * 1024) continue;
+      const head = s.read(4);
+      const isIco = head[0] === 0 && head[1] === 0 && head[2] === 1 && head[3] === 0;
+      const isPe = head[0] === 0x4D && head[1] === 0x5A;
+      if (!isIco && !isPe) continue;
+      const name = decodeMsiStreamName(s.name);
+      let rank = 0;
+      if (/^Icon\./i.test(name)) rank -= 10;                         // Iconテーブルのもの
+      if (/product|arp|main|app/i.test(name)) rank -= 3;             // 製品アイコンらしい名前
+      if (/unins|remove|help|doc|url|web|folder/i.test(name)) rank += 3; // ショートカット用の脇役
+      if (isPe) rank += 1;
+      cands.push({ s, isIco, rank });
+    }
+    cands.sort((a, b) => a.rank - b.rank);
+
+    for (const c of cands.slice(0, 12)) {
+      const bytes = c.s.read();
+      const ab = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+      const icon = c.isIco ? pickBestFromIco(ab) : extractIconFromPE(ab);
+      if (icon) return icon;
+    }
+    return null;
+  } catch (e) {
+    console.warn('MSI解析エラー:', e.message);
+    return null;
+  }
+}
+
+// ICO形式のアイコンをPNGに変換する(変換できなければ元のまま返す)
+async function normalizeIcon(icon) {
+  if (!icon || icon.ext !== 'ico') return icon;
+  try {
+    const bmp = await createImageBitmap(icon.blob);
+    if (!bmp.width || !bmp.height) return icon;
+    const canvas = document.createElement('canvas');
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    canvas.getContext('2d').drawImage(bmp, 0, 0);
+    const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (png && png.size > 0) return { blob: png, ext: 'png' };
+  } catch (e) {
+    console.warn('アイコンのPNG変換に失敗(ICOのまま使用):', e.message);
+  }
+  return icon;
+}
+
+// 手動でアイコンを差し替えるとき用: 画像 / ICO / EXE / MSI からアイコンを取り出す
+async function extractIconFromAnyFile(file) {
+  const ext = getFileExt(file.name);
+  let icon = null;
+  if (ext === 'exe') {
+    icon = extractIconFromPE(await file.arrayBuffer());
+  } else if (ext === 'msi') {
+    icon = extractIconFromMsi(await file.arrayBuffer());
+  } else if (ext === 'ico') {
+    icon = pickBestFromIco(await file.arrayBuffer());
+  } else if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) {
+    icon = { blob: file, ext: ext === 'jpg' ? 'jpeg' : ext };
+  }
+  return icon ? await normalizeIcon(icon) : null;
+}
+
+// アップロード直後はまだサイトに反映されていないので、手元の画像でアイコンを先に表示する
+const LOCAL_ICONS = {};
+function rememberLocalIcon(path, blob) {
+  try { LOCAL_ICONS[path] = URL.createObjectURL(blob); } catch (e) { /* 表示だけの補助なので無視 */ }
 }
 
 function blobToBase64(blob) {
@@ -2475,7 +2881,27 @@ async function submitEdit(id) {
   const ext = STATE.data.extensions.find(e => e.id === id);
   if (!ext) return;
 
+  const iconFile = document.getElementById('f-icon')?.files[0] || null;
+
   try {
+    // アイコンの差し替え(ファイルが指定されたときだけ)
+    let newIconPath = '';
+    if (iconFile) {
+      showProgress('アイコンを取り出し中', iconFile.name);
+      const icon = await extractIconFromAnyFile(iconFile);
+      if (!icon) {
+        hideProgress();
+        alert('このファイルからアイコンを取り出せませんでした。\nPNG などの画像ファイルを指定してください。');
+        return;
+      }
+      // CDNキャッシュ回避のため、毎回ちがうパスにする
+      newIconPath = `assets/icons/${id}-v${ext.current_version}-${Date.now().toString(36)}.${icon.ext}`;
+      updateProgress('アイコンをアップロード中', newIconPath);
+      await GH.putFileSafe(newIconPath, await blobToBase64(icon.blob), `Update icon for ${id}`);
+      rememberLocalIcon(newIconPath, icon.blob);
+      ext.icon = newIconPath;
+    }
+
     showProgress('メタ情報を更新中', '');
     ext.name = data.name;
     ext.description = data.description;
@@ -2485,7 +2911,11 @@ async function submitEdit(id) {
     await saveJson(`Edit metadata: ${id}`);
 
     // 反映待ち(編集の場合は単純にビルド待ち、20秒程度)
-    await new Promise(r => setTimeout(r, 15000));
+    if (newIconPath) {
+      await waitForReflection(newIconPath, 120);
+    } else {
+      await new Promise(r => setTimeout(r, 15000));
+    }
 
     updateProgress('完了 - サイトを再読込中...', '');
     alert('✓ 更新完了!\nOKを押すとサイトを再読込します。');
@@ -2623,6 +3053,7 @@ async function submitNewVersion(id) {
       updateProgress('アイコンを更新中', newIconPath);
       const iconBase64 = await blobToBase64(parsed.iconBlob);
       await GH.putFileSafe(newIconPath, iconBase64, `Update icon for ${id} v${version}`);
+      rememberLocalIcon(newIconPath, parsed.iconBlob);
       iconPath = newIconPath;
       ext.icon = newIconPath;
       // 旧アイコンファイルは放置(ディスク消費は僅かで、古い版の表示用にも使える)
@@ -2662,7 +3093,8 @@ function readForm(isEdit) {
     alert('ID・名称・説明は必須です');
     return null;
   }
-  if (!/^[a-z0-9-]+$/.test(id)) {
+  // 編集時はIDを変更できないので形式チェックしない(ファイル名由来のIDは大文字や _ を含むことがある)
+  if (!isEdit && !/^[a-z0-9-]+$/.test(id)) {
     alert('IDは英小文字・数字・ハイフンのみ');
     return null;
   }
