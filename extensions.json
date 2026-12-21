@@ -1197,12 +1197,19 @@
       "description": "ネクストエンジン(NE ID)と楽天(R-Login)のログイン時、メールで届く確認コードを自動で入力します。",
       "long_description": "ネクストエンジン(NE ID)と楽天(R-Login)のログイン時、メールで届く確認コードを自動で入力します。",
       "tags": [],
-      "icon": "assets/icons/NE-RMS-AutoCode-v1.6.0.png",
+      "icon": "assets/icons/NE-RMS-AutoCode-v1.7.0.png",
       "author": "Kai",
       "permissions_summary": "nativeMessaging, storage",
       "file_type": "extension",
-      "current_version": "1.6.0",
+      "current_version": "1.7.0",
       "versions": [
+        {
+          "version": "1.7.0",
+          "zip": "downloads/NE-RMS-AutoCode-v1.7.0.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-21 17:16",
+          "notes": ""
+        },
         {
           "version": "1.6.0",
           "zip": "downloads/NE-RMS-AutoCode-v1.6.0.zip",
