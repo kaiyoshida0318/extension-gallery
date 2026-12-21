@@ -1190,6 +1190,27 @@
           "notes": "初回追加"
         }
       ]
+    },
+    {
+      "id": "NE-RMS-AutoCode",
+      "name": "NE/RMS 確認コード自動入力",
+      "description": "ネクストエンジン(NE ID)と楽天(R-Login)のログイン時、メールで届く確認コードを自動で入力します。",
+      "long_description": "ネクストエンジン(NE ID)と楽天(R-Login)のログイン時、メールで届く確認コードを自動で入力します。",
+      "tags": [],
+      "icon": "assets/icons/NE-RMS-AutoCode-v1.6.0.png",
+      "author": "Kai",
+      "permissions_summary": "nativeMessaging, storage",
+      "file_type": "extension",
+      "current_version": "1.6.0",
+      "versions": [
+        {
+          "version": "1.6.0",
+          "zip": "downloads/NE-RMS-AutoCode-v1.6.0.zip",
+          "file_ext": "zip",
+          "updated_at": "2026-12-21 16:41",
+          "notes": "初回追加"
+        }
+      ]
     }
   ]
 }
